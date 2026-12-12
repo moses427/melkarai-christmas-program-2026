@@ -38,6 +38,7 @@ summary{display:inline-block;cursor:pointer;margin-top:8px;padding:3px 12px;bord
 <label><span data-i="group"></span><input name="grp"></label>
 <label><span data-i="lines"></span><textarea name="who" rows="4"></textarea></label>
 <button class="main" data-i="save"></button> <button type="button" data-a="cancel" data-i="cancel"></button></form>
+<p><button data-a="exp" data-i="exp"></button> <button data-a="imp" data-i="imp"></button><input id="file" type="file" accept=".csv" hidden></p>
 <ol id="rows"></ol>
 <label><span data-i="cats"></span><textarea id="cats" rows="8"></textarea></label><button data-a="cats" data-i="save"></button>
 <p><button class="main" data-a="page" data-i="page"></button></p>
@@ -62,6 +63,7 @@ add:['நிகழ்ச்சி சேர்','Add programme'],move:['அட�
 tta:['தலைப்பு (தமிழ்)','Title (Tamil)'],ten:['தலைப்பு (ஆங்கிலம்)','Title (English)'],dta:['விளக்கம் (தமிழ்)','Description (Tamil)'],den:['விளக்கம் (ஆங்கிலம்)','Description (English)'],cat:['வகை','Category'],sta:['பாடல் (தமிழ்)','Song (Tamil)'],sen:['பாடல் (ஆங்கிலம்)','Song (English)'],group:['குழுப் பெயர்','Group name'],
 lines:['பெயர்கள் (காற்புள்ளியால் பிரிக்கவும்)','Names (separate with commas)'],cats:['வகைகள், ஒரு வரிக்கு ஒன்று: தமிழ் | English','Categories, one per line: தமிழ் | English'],
 custom:['+ புதிய வகை','+ Custom category'],cta:['புதிய வகை (தமிழ்)','New category (Tamil)'],cen:['புதிய வகை (ஆங்கிலம்)','New category (English)'],
+exp:['CSV ஏற்றுமதி','Export CSV'],imp:['CSV இறக்குமதி','Import CSV'],badcsv:['CSV கோப்பைப் படிக்க முடியவில்லை. CSV UTF-8 ஆகச் சேமிக்கவும்.','Could not read the CSV. Save it as CSV UTF-8.'],
 qr:['QR குறியீடு','QR code'],copy:['இணைப்பை நகலெடு','Copy link'],print:['அச்சிடு','Print'],sure:['உறுதியாகவா?','Are you sure?'],saved:['சேமிக்கப்பட்டது','Saved'],error:['சேமிக்க முடியவில்லை','Could not save'],page:['புதுப்பித்த index.html பதிவிறக்கு','Download updated index.html'],
 host:['இணையத்தில் பதிவேற்றிய பிறகே QR வேலை செய்யும்.','The QR works only after this file is hosted online.']};
 const get=(s,k)=>{try{return window[s].getItem(k)}catch{return null}},put=(s,k,v)=>{try{window[s].setItem(k,v)}catch{}};
@@ -138,9 +140,43 @@ document.addEventListener('click',e=>{
  else if(a==='copy')navigator.clipboard.writeText(url).then(()=>say('saved'));
  else if(a==='print')print();
  else if(a==='page')down(URL.createObjectURL(new Blob([SOURCE.replace(/\/\*DATA\*\/[\s\S]*?\/\*END\*\//,()=>'/*DATA*/'+JSON.stringify(S).replace(/</g,'\\u003c')+'/*END*/')],{type:'text/html'})),'index.html');
+ else if(a==='exp')exportCSV();
+ else if(a==='imp')$('#file').click();
  else if(a==='svg')down(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),'qr.svg');
  else if(a==='png'){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1200;c.getContext('2d').drawImage(img,0,0,1200,1200);down(c.toDataURL(),'qr.png')};img.src='data:image/svg+xml,'+encodeURIComponent(svg)}
 });
+const COLS=['id','title_ta','title_en','description_ta','description_en','category_ta','category_en','song_ta','song_en','group','participants'];
+const KEYS={title_ta:'tta',title_en:'ten',description_ta:'dta',description_en:'den',song_ta:'sta',song_en:'sen',group:'grp',participants:'who'};
+function exportCSV(){
+ const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const rows=S.list.map(p=>{const[ta,en=ta]=(p.cat||'').split('|').map(x=>x.trim());return COLS.map(c=>c==='id'?'p'+p.id:c==='category_ta'?ta:c==='category_en'?en:p[KEYS[c]])});
+ down(URL.createObjectURL(new Blob(['\ufeff'+[COLS,...rows].map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),'programmes.csv');
+}
+function parseCSV(x){
+ const rows=[[]];let v='',quoted=false;x=x.replace(/^\ufeff/,'');
+ for(let i=0;i<x.length;i++){const c=x[i];
+  if(quoted){if(c!=='"')v+=c;else if(x[i+1]==='"'){v+='"';i++}else quoted=false}
+  else if(c==='"')quoted=true;
+  else if(c===','){rows.at(-1).push(v);v=''}
+  else if(c==='\n'){rows.at(-1).push(v);v='';rows.push([])}
+  else if(c!=='\r')v+=c}
+ rows.at(-1).push(v);return rows.filter(r=>r.some(y=>y.trim()));
+}
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;const text=await file.text();e.target.value='';
+ const[head,...rows]=parseCSV(text);
+ if(text.includes('\ufffd')||!head||!head.includes('title_ta')||!head.includes('title_en')||!rows.length)return say('badcsv');
+ if(!confirm(`${rows.length} CSV. ${t('sure')}`))return;
+ await change(d=>rows.forEach((r,n)=>{
+  const o=Object.fromEntries(head.map((h,i)=>[h.trim(),(r[i]||'').trim()]));
+  let p=d.list.find(x=>'p'+x.id===o.id);
+  if(!p){p={id:Date.now()+n,st:'upcoming',cat:d.cats[0]||''};d.list.push(p)}
+  for(const c in KEYS)if(c in o)p[KEYS[c]]=o[c];
+  const ta=o.category_ta||o.category_en,en=o.category_en||o.category_ta;
+  if(ta){const cat=`${ta} | ${en}`;p.cat=cat;if(!d.cats.includes(cat))d.cats.push(cat)}
+ }));
+ $('#cats').value=S.cats.join('\n');
+};
 const down=(href,download)=>Object.assign(document.createElement('a'),{href,download}).click();
 const url=location.href.split('#')[0],q=qrcode(0,'M');q.addData(url);q.make();
 const n=q.getModuleCount(),z=n+8;let path='';
