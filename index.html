@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>கிறிஸ்துமஸ் விழா | Christmas Programme</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0b3323;color:#fff;font:16px/1.65 'Noto Sans Tamil',system-ui,sans-serif;overflow-wrap:anywhere}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;border-bottom:4px double #e8b84a}
+h1{font-size:1.2rem;margin:0}h2{color:#e8b84a}h3,p{margin:4px 0}main{max-width:680px;margin:auto;padding:0 14px 40px}
+.card{background:#124530;border:1px solid #2d6b50;border-radius:14px;padding:14px;margin:10px 0;list-style:none}
+.live{background:#9f1d2f;border:3px solid #e8b84a;animation:glow 2s infinite alternate}.next{border:2px dashed #e8b84a}.completed{opacity:.65}
+.tag{color:#f5d68a;font-weight:600}img{max-width:100%}ul,ol{padding-left:18px}ol{padding:0}
+button,input,select,textarea{font:inherit;padding:8px 11px;border-radius:9px;border:1px solid #e8b84a;background:#fff;color:#14251d;margin:3px 0}
+button{cursor:pointer}.main{background:#e8b84a;font-weight:600}
+label{display:block}label>*:not(span){display:block;width:100%}
+summary{display:inline-block;cursor:pointer;margin-top:8px;padding:3px 12px;border:1px solid #e8b84a;border-radius:20px;font-size:.85rem}
+.handle{touch-action:none;cursor:grab;font-size:1.5rem;margin-right:10px}
+#poster{background:#fff;color:#0b3323;text-align:center;padding:14px;max-width:340px;border:8px double #9f1d2f}#qr svg{width:100%;height:auto}
+.snow{position:fixed;inset:0;pointer-events:none;opacity:.3;background-image:radial-gradient(#fff 2px,transparent 3px);background-size:150px 150px;animation:snow 15s linear infinite}
+@keyframes snow{to{background-position:0 300px}}@keyframes glow{to{box-shadow:0 0 22px #e8b84a}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{body *{visibility:hidden}#poster,#poster *{visibility:visible}.snow{display:none}#poster{position:fixed;top:40px;left:0;right:0;margin:auto}}
+</style></head><body>
+<div class="snow"></div>
+<header><h1 data-i="site"></h1><div><button id="lang"></button> <button id="gear" aria-label="Admin">⚙</button></div></header>
+<main>
+<p id="msg" role="status"></p>
+<section id="view"></section>
+<form id="login" hidden><label><span data-i="user"></span><input name="u" required autocapitalize="none"></label><label><span data-i="pass"></span><input name="p" type="password"></label><button class="main" data-i="login"></button></form>
+<section id="panel" hidden>
+<button data-a="add" data-i="add"></button> <button data-a="nextp" data-i="move"></button> <button data-a="reset" data-i="reset"></button> <button data-a="logout" data-i="logout"></button>
+<form id="form" hidden>
+<label><span data-i="tta"></span><input name="tta" required></label><label><span data-i="ten"></span><input name="ten" required></label>
+<label><span data-i="dta"></span><input name="dta"></label><label><span data-i="den"></span><input name="den"></label>
+<label><span data-i="cat"></span><select name="cat"></select></label>
+<div id="custom" hidden><label><span data-i="cta"></span><input name="cta"></label><label><span data-i="cen"></span><input name="cen"></label></div>
+<label><span data-i="sta"></span><input name="sta"></label><label><span data-i="sen"></span><input name="sen"></label>
+<label><span data-i="group"></span><input name="grp"></label>
+<label><span data-i="lines"></span><textarea name="who" rows="4"></textarea></label>
+<button class="main" data-i="save"></button> <button type="button" data-a="cancel" data-i="cancel"></button></form>
+<ol id="rows"></ol>
+<label><span data-i="cats"></span><textarea id="cats" rows="8"></textarea></label><button data-a="cats" data-i="save"></button>
+<p><button class="main" data-a="page" data-i="page"></button></p>
+<h2 data-i="qr"></h2><p id="warn" data-i="host"></p>
+<div id="poster"><p>ஸ்கேன் செய்யவும் | Scan for the programme</p><div id="qr"></div><p id="url"></p></div>
+<button data-a="png">PNG</button> <button data-a="svg">SVG</button> <button data-a="copy" data-i="copy"></button> <button data-a="print" data-i="print"></button>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const SOURCE='<!doctype html>\n'+document.documentElement.outerHTML;
+const W={site:['🎄 கிறிஸ்துமஸ் விழா','🎄 Christmas Programme'],live:['● இப்போது நடைபெறுகிறது','● Live now'],next:['அடுத்தது','Up next'],upcoming:['வரவிருப்பவை','Upcoming'],completed:['நிறைவடைந்தவை','Completed'],
+song:['பாடல்','Song'],people:['பங்கேற்பாளர்கள்','Participants'],none:['நிகழ்ச்சிகள் விரைவில்.','Programmes coming soon.'],
+user:['பயனர் ஐடி','User ID'],pass:['கடவுச்சொல்','Password'],login:['உள்நுழை','Sign in'],logout:['வெளியேறு','Sign out'],bad:['ஐடி அல்லது கடவுச்சொல் தவறு.','Wrong ID or password.'],
+add:['நிகழ்ச்சி சேர்','Add programme'],move:['அடுத்ததற்குச் செல்','Move to next'],reset:['நிலைகளை மீட்டமை','Reset statuses'],start:['தொடங்கு','Start'],finish:['முடி','Finish'],edit:['திருத்து','Edit'],dup:['நகலெடு','Duplicate'],del:['நீக்கு','Delete'],up:['↑ மேலே','↑ Up'],down:['↓ கீழே','↓ Down'],save:['சேமி','Save'],cancel:['ரத்து','Cancel'],
+tta:['தலைப்பு (தமிழ்)','Title (Tamil)'],ten:['தலைப்பு (ஆங்கிலம்)','Title (English)'],dta:['விளக்கம் (தமிழ்)','Description (Tamil)'],den:['விளக்கம் (ஆங்கிலம்)','Description (English)'],cat:['வகை','Category'],sta:['பாடல் (தமிழ்)','Song (Tamil)'],sen:['பாடல் (ஆங்கிலம்)','Song (English)'],group:['குழுப் பெயர்','Group name'],
+lines:['பெயர்கள் (காற்புள்ளியால் பிரிக்கவும்)','Names (separate with commas)'],cats:['வகைகள், ஒரு வரிக்கு ஒன்று: தமிழ் | English','Categories, one per line: தமிழ் | English'],
+custom:['+ புதிய வகை','+ Custom category'],cta:['புதிய வகை (தமிழ்)','New category (Tamil)'],cen:['புதிய வகை (ஆங்கிலம்)','New category (English)'],
+qr:['QR குறியீடு','QR code'],copy:['இணைப்பை நகலெடு','Copy link'],print:['அச்சிடு','Print'],sure:['உறுதியாகவா?','Are you sure?'],saved:['சேமிக்கப்பட்டது','Saved'],error:['சேமிக்க முடியவில்லை','Could not save'],page:['புதுப்பித்த index.html பதிவிறக்கு','Download updated index.html'],
+host:['இணையத்தில் பதிவேற்றிய பிறகே QR வேலை செய்யும்.','The QR works only after this file is hosted online.']};
+const get=(s,k)=>{try{return window[s].getItem(k)}catch{return null}},put=(s,k,v)=>{try{window[s].setItem(k,v)}catch{}};
+let L=get('localStorage','lang')==='en'?1:0,S={list:[],cats:['நடனம் | Dance','பாடல் | Song','நாடகம் | Drama','நடனக் கதை | Dance Story','கதை சொல்லுதல் | Storytelling','சிறப்பு நிகழ்ச்சி | Special Performance','பரிசு வழங்குதல் | Prize Distribution']},editing=null,auth=null,admin=false;
+const BUILT=/*DATA*/null/*END*/;if(BUILT)S=BUILT;
+try{auth=JSON.parse(get('sessionStorage','auth'))}catch{}
+const $=s=>document.querySelector(s),t=k=>W[k][L],esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=k=>{$('#msg').textContent=t(k);setTimeout(()=>$('#msg').textContent='',4000)};
+const catName=s=>{const a=(s||'').split('|');return(a[L]||a[0]).trim()};
+const pick=(p,k)=>p[k+(L?'en':'ta')]||'';
+function card(p,i,tag){
+ const who=(p.who||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
+ return `<article class="card ${tag}"><p class="tag">${i+1}. ${t(tag)}</p><h3>${esc(pick(p,'t'))}</h3><p class="tag">${esc(catName(p.cat))}</p><p>${esc(pick(p,'d'))}</p>${pick(p,'s')?`<p>${t('song')}: ${esc(pick(p,'s'))}</p>`:''}${p.grp?`<p><b>${esc(p.grp)}</b></p>`:''}${who?`<details><summary>${t('people')}</summary><ul>${who}</ul></details>`:''}</article>`}
+function render(){
+ document.documentElement.lang=L?'en':'ta';$('#lang').textContent=L?'தமிழ்':'English';
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ const page=location.hash==='#admin';admin=page&&!!auth;
+ $('#view').hidden=page;$('#login').hidden=!page||admin;$('#panel').hidden=!admin;
+ const a=S.list,live=a.findIndex(p=>p.st==='live'),up=a.filter(p=>p.st==='upcoming'),next=up.find(p=>a.indexOf(p)>live)||up[0];
+ const sec=(tag,l)=>l.length?`<h2>${t(tag)}</h2>`+l.map(p=>card(p,a.indexOf(p),tag)).join(''):'';
+ $('#view').innerHTML=(sec('live',a.filter(p=>p.st==='live'))+sec('next',next?[next]:[])+sec('upcoming',up.filter(p=>p!==next))+sec('completed',a.filter(p=>p.st==='completed'))||`<p>${t('none')}</p>`);
+ $('#rows').innerHTML=a.map((p,i)=>`<li class="card ${p.st}" data-id="${p.id}"><h3><span class="handle">☰</span>${i+1}. ${esc(pick(p,'t'))}</h3><p class="tag">${t(p.st)}</p>${['start','finish','edit','dup','del','up','down'].map(k=>`<button data-a="${k}" data-id="${p.id}">${t(k)}</button>`).join(' ')}</li>`).join('');
+}
+function pull(){try{S=JSON.parse(get('localStorage','xmas'))||S}catch{}$('#cats').value=S.cats.join('\n');render()}
+function change(fn){
+ const d=JSON.parse(JSON.stringify(S));fn(d);S=d;
+ try{localStorage.setItem('xmas',JSON.stringify(d));say('saved')}catch{say('error')}
+ render();return true;
+}
+function open_(p){
+ editing=p?.id||null;const f=$('#form');f.reset();
+ const cats=[...new Set([...S.cats,...(p?.cat?[p.cat]:[])])];
+ f.cat.innerHTML=cats.map(c=>`<option value="${esc(c)}">${esc(catName(c))}</option>`).join('')+`<option value="custom">${t('custom')}</option>`;
+ $('#custom').hidden=true;f.cta.required=f.cen.required=false;
+ if(p)[...f.elements].forEach(e=>{if(e.name)e.value=p[e.name]||''});
+ f.hidden=false;f.scrollIntoView();
+}
+$('#form').onsubmit=async e=>{e.preventDefault();const row=Object.fromEntries(new FormData(e.target));
+ const custom=row.cat==='custom'?`${row.cta.trim()} | ${row.cen.trim()}`:'';if(custom)row.cat=custom;delete row.cta;delete row.cen;
+ if(change(d=>{if(custom&&!d.cats.includes(custom))d.cats.push(custom);const p=d.list.find(x=>x.id===editing);p?Object.assign(p,row):d.list.push({...row,id:Date.now(),st:'upcoming'})})){e.target.hidden=true;$('#cats').value=S.cats.join('\n')}};
+$('#form').cat.onchange=e=>{const on=e.target.value==='custom',f=$('#form');$('#custom').hidden=!on;f.cta.required=f.cen.required=on};
+$('#login').onsubmit=async e=>{e.preventDefault();const a=Object.fromEntries(new FormData(e.target));let ok;
+ {const x=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a.u+':'+a.p));ok=[...new Uint8Array(x)].map(v=>v.toString(16).padStart(2,'0')).join('')==='3c43830d1dd0fde6969f70cd7dfef1711e277a0d3456e8600f843a6a87d5c5b0'}
+ if(!ok)return say('bad');auth=a;put('sessionStorage','auth',JSON.stringify(a));e.target.reset();render()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=+b.dataset.id;
+ if(['del','reset','nextp','finish'].includes(a)&&!confirm(t('sure')))return;
+ const start=(d,x)=>{d.list.forEach(p=>{if(p.st==='live')p.st='completed'});if(x)x.st='live'};
+ const at=d=>d.list.findIndex(p=>p.id===id);
+ if(a==='add')open_();else if(a==='edit')open_(S.list.find(p=>p.id===id));
+ else if(a==='cancel')$('#form').hidden=true;
+ else if(a==='start')change(d=>start(d,d.list[at(d)]));
+ else if(a==='finish')change(d=>d.list[at(d)].st='completed');
+ else if(a==='nextp')change(d=>{const i=d.list.findIndex(p=>p.st==='live'),up=d.list.filter(p=>p.st==='upcoming');start(d,up.find(p=>d.list.indexOf(p)>i)||up[0])});
+ else if(a==='reset')change(d=>d.list.forEach(p=>p.st='upcoming'));
+ else if(a==='del')change(d=>d.list.splice(at(d),1));
+ else if(a==='dup')change(d=>d.list.splice(at(d)+1,0,{...d.list[at(d)],id:Date.now(),st:'upcoming'}));
+ else if(a==='up'||a==='down')change(d=>{const i=at(d),j=i+(a==='up'?-1:1);if(d.list[j])[d.list[i],d.list[j]]=[d.list[j],d.list[i]]});
+ else if(a==='cats')change(d=>d.cats=$('#cats').value.split('\n').map(x=>x.trim()).filter(Boolean));
+ else if(a==='logout'){auth=null;put('sessionStorage','auth','null');location.hash=''}
+ else if(a==='copy')navigator.clipboard.writeText(url).then(()=>say('saved'));
+ else if(a==='print')print();
+ else if(a==='page')down(URL.createObjectURL(new Blob([SOURCE.replace(/\/\*DATA\*\/[\s\S]*?\/\*END\*\//,()=>'/*DATA*/'+JSON.stringify(S).replace(/</g,'\\u003c')+'/*END*/')],{type:'text/html'})),'index.html');
+ else if(a==='svg')down(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),'qr.svg');
+ else if(a==='png'){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1200;c.getContext('2d').drawImage(img,0,0,1200,1200);down(c.toDataURL(),'qr.png')};img.src='data:image/svg+xml,'+encodeURIComponent(svg)}
+});
+const down=(href,download)=>Object.assign(document.createElement('a'),{href,download}).click();
+const url=location.href.split('#')[0],q=qrcode(0,'M');q.addData(url);q.make();
+const n=q.getModuleCount(),z=n+8;let path='';
+for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))path+=`M${x+4} ${y+4}h1v1h-1z`;
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 ${z} ${z}"><path fill="#fff" d="M0 0h${z}v${z}H0z"/><path d="${path}"/></svg>`;
+$('#qr').innerHTML=svg;$('#url').textContent=url;$('#warn').hidden=url.startsWith('http');
+new Sortable($('#rows'),{handle:'.handle',animation:150,onEnd:e=>change(d=>d.list.splice(e.newIndex,0,...d.list.splice(e.oldIndex,1)))});
+$('#lang').onclick=()=>{L=1-L;put('localStorage','lang',L?'en':'ta');render()};
+$('#gear').onclick=()=>location.hash=location.hash==='#admin'?'':'admin';
+addEventListener('hashchange',render);addEventListener('storage',pull);
+pull();
+</script></body></html>
