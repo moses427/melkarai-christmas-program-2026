@@ -49,6 +49,11 @@ summary{display:inline-block;cursor:pointer;margin-top:8px;padding:3px 12px;bord
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
+// ▼▼ PASTE YOUR TWO FIREBASE VALUES BETWEEN THE QUOTES ▼▼
+const DB_URL='https://christmas-program001-default-rtdb.firebaseio.com';   // https://....firebaseio.com  or  https://....firebasedatabase.app
+const API_KEY='AIzaSyB5i4ivKiluy8VsRE6sFBUUcsfXevAtt9E';  // Web API Key
+// ▲▲
+const ONLINE=!!(DB_URL&&API_KEY),SHOW=DB_URL+'/show/v.json';
 const SOURCE='<!doctype html>\n'+document.documentElement.outerHTML;
 const W={site:['🎄 கிறிஸ்துமஸ் விழா','🎄 Christmas Programme'],live:['● இப்போது நடைபெறுகிறது','● Live now'],next:['அடுத்தது','Up next'],upcoming:['வரவிருப்பவை','Upcoming'],completed:['நிறைவடைந்தவை','Completed'],
 song:['பாடல்','Song'],people:['பங்கேற்பாளர்கள்','Participants'],none:['நிகழ்ச்சிகள் விரைவில்.','Programmes coming soon.'],
@@ -80,11 +85,24 @@ function render(){
  $('#view').innerHTML=(sec('live',a.filter(p=>p.st==='live'))+sec('next',next?[next]:[])+sec('upcoming',up.filter(p=>p!==next))+sec('completed',a.filter(p=>p.st==='completed'))||`<p>${t('none')}</p>`);
  $('#rows').innerHTML=a.map((p,i)=>`<li class="card ${p.st}" data-id="${p.id}"><h3><span class="handle">☰</span>${i+1}. ${esc(pick(p,'t'))}</h3><p class="tag">${t(p.st)}</p>${['start','finish','edit','dup','del','up','down'].map(k=>`<button data-a="${k}" data-id="${p.id}">${t(k)}</button>`).join(' ')}</li>`).join('');
 }
-function pull(){try{S=JSON.parse(get('localStorage','xmas'))||S}catch{}$('#cats').value=S.cats.join('\n');render()}
-function change(fn){
- const d=JSON.parse(JSON.stringify(S));fn(d);S=d;
- try{localStorage.setItem('xmas',JSON.stringify(d));say('saved')}catch{say('error')}
- render();return true;
+function apply(text){
+ if(!text||text===JSON.stringify(S))return;
+ S=JSON.parse(text);$('#cats').value=S.cats.join('\n');render();
+}
+async function pull(){
+ try{
+  if(ONLINE){const r=await fetch(SHOW,{cache:'no-store'});if(!r.ok)throw 0;apply(await r.json())}
+  else apply(get('localStorage','xmas'));
+ }catch{say('error')}
+}
+async function change(fn){
+ const d=JSON.parse(JSON.stringify(S));fn(d);const text=JSON.stringify(d);
+ try{
+  if(ONLINE){
+   const r=await fetch(DB_URL+'/show.json',{method:'PUT',body:JSON.stringify({v:text,k:auth.p+':'+Date.now()+Math.random()})});if(!r.ok)throw 0;
+  }else localStorage.setItem('xmas',text);
+ }catch{say('error');render();return false}
+ S=d;render();say('saved');return true;
 }
 function open_(p){
  editing=p?.id||null;const f=$('#form');f.reset();
@@ -96,7 +114,7 @@ function open_(p){
 }
 $('#form').onsubmit=async e=>{e.preventDefault();const row=Object.fromEntries(new FormData(e.target));
  const custom=row.cat==='custom'?`${row.cta.trim()} | ${row.cen.trim()}`:'';if(custom)row.cat=custom;delete row.cta;delete row.cen;
- if(change(d=>{if(custom&&!d.cats.includes(custom))d.cats.push(custom);const p=d.list.find(x=>x.id===editing);p?Object.assign(p,row):d.list.push({...row,id:Date.now(),st:'upcoming'})})){e.target.hidden=true;$('#cats').value=S.cats.join('\n')}};
+ if(await change(d=>{if(custom&&!d.cats.includes(custom))d.cats.push(custom);const p=d.list.find(x=>x.id===editing);p?Object.assign(p,row):d.list.push({...row,id:Date.now(),st:'upcoming'})})){e.target.hidden=true;$('#cats').value=S.cats.join('\n')}};
 $('#form').cat.onchange=e=>{const on=e.target.value==='custom',f=$('#form');$('#custom').hidden=!on;f.cta.required=f.cen.required=on};
 $('#login').onsubmit=async e=>{e.preventDefault();const a=Object.fromEntries(new FormData(e.target));let ok;
  {const x=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a.u+':'+a.p));ok=[...new Uint8Array(x)].map(v=>v.toString(16).padStart(2,'0')).join('')==='3c43830d1dd0fde6969f70cd7dfef1711e277a0d3456e8600f843a6a87d5c5b0'}
@@ -133,5 +151,6 @@ new Sortable($('#rows'),{handle:'.handle',animation:150,onEnd:e=>change(d=>d.lis
 $('#lang').onclick=()=>{L=1-L;put('localStorage','lang',L?'en':'ta');render()};
 $('#gear').onclick=()=>location.hash=location.hash==='#admin'?'':'admin';
 addEventListener('hashchange',render);addEventListener('storage',pull);
-pull();
+$('#cats').value=S.cats.join('\n');render();pull();
+if(ONLINE){new EventSource(SHOW).addEventListener('put',e=>{const m=JSON.parse(e.data);if(m.path==='/')apply(m.data)});setInterval(pull,15000)}
 </script></body></html>
