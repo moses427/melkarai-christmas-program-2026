@@ -50,6 +50,11 @@ body{background:radial-gradient(circle at 50% 0,#1c6046,#0b3323 420px) fixed #0b
 <p id="msg" role="status"></p>
 <div id="timer" role="timer" hidden></div>
 <section id="view"></section>
+<form id="fb" class="show" hidden><div class="body"><h3 data-i="fbt"></h3>
+<label><span data-i="fbn"></span><input name="n" required maxlength="50"></label>
+<label><span data-i="fbr"></span><select name="r"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>
+<label><span data-i="fbm"></span><textarea name="m" required rows="3" maxlength="480"></textarea></label>
+<button class="main" data-i="send"></button> <button type="button" data-a="share" data-i="share"></button></div></form>
 <form id="login" hidden><label><span data-i="user"></span><input name="u" required autocapitalize="none"></label><label><span data-i="pass"></span><input name="p" type="password"></label><button class="main" data-i="login"></button></form>
 <section id="panel" hidden>
 <button data-a="add" data-i="add"></button> <button data-a="nextp" data-i="move"></button> <button data-a="reset" data-i="reset"></button> <button data-a="logout" data-i="logout"></button>
@@ -64,6 +69,8 @@ body{background:radial-gradient(circle at 50% 0,#1c6046,#0b3323 420px) fixed #0b
 <button class="main" data-i="save"></button> <button type="button" data-a="cancel" data-i="cancel"></button></form>
 <p><button data-a="exp" data-i="exp"></button> <button data-a="imp" data-i="imp"></button><input id="file" type="file" accept=".csv" hidden></p>
 <div class="card"><b data-i="quiz"></b><br><input id="secs" type="number" min="5" max="600" value="30" inputmode="numeric" aria-label="Seconds"> <button class="main" data-a="tstart" data-i="tstart"></button> <button data-a="tstop" data-i="tstop"></button></div>
+<div class="card"><label><span data-i="hosts"></span><input id="hosts"></label><label><span data-i="pastor"></span><input id="pastor"></label><button class="main" data-a="people" data-i="save"></button></div>
+<div class="card"><button data-a="fbload" data-i="fbview"></button> <button data-a="fbcsv" data-i="exp"></button><div id="fblist"></div></div>
 <ol id="rows"></ol>
 <label><span data-i="cats"></span><textarea id="cats" rows="8"></textarea></label><button data-a="cats" data-i="save"></button>
 <p><button class="main" data-a="page" data-i="page"></button></p>
@@ -91,6 +98,8 @@ custom:['+ புதிய வகை','+ Custom category'],cta:['புதிய
 exp:['CSV ஏற்றுமதி','Export CSV'],imp:['CSV இறக்குமதி','Import CSV'],badcsv:['CSV கோப்பைப் படிக்க முடியவில்லை. CSV UTF-8 ஆகச் சேமிக்கவும்.','Could not read the CSV. Save it as CSV UTF-8.'],
 quiz:['வினாடி வினா நேரம் (விநாடிகள்)','Quiz timer (seconds)'],tstart:['நேரம் தொடங்கு','Start timer'],tstop:['நிறுத்து','Stop'],timeup:['நேரம் முடிந்தது!','Time is up!'],moveto:['இடத்திற்கு நகர்த்து','Move to number'],go:['நகர்த்து','Move'],
 tonight:['இன்றைய நிகழ்ச்சி நிரல்','Tonight’s programme'],
+hosts:['தொகுப்பாளர்கள் (காற்புள்ளியால் பிரிக்கவும்)','Hosts (separate with commas)'],hostl:['தொகுப்பாளர்கள்','Your hosts'],pastor:['போதகர் பெயர்','Pastor’s name'],prayer:['ஜெபம்','Prayer'],
+fbt:['உங்கள் கருத்து','Your feedback'],fbn:['பெயர்','Name'],fbr:['மதிப்பீடு','Rating'],fbm:['நிகழ்ச்சி எப்படி இருந்தது?','How was the programme?'],send:['அனுப்பு','Send'],thanks:['நன்றி! உங்கள் கருத்து பெறப்பட்டது.','Thank you! We received your feedback.'],share:['பகிர்','Share'],fbview:['கருத்துகளைக் காட்டு','Show feedback'],
 qr:['QR குறியீடு','QR code'],copy:['இணைப்பை நகலெடு','Copy link'],print:['அச்சிடு','Print'],sure:['உறுதியாகவா?','Are you sure?'],saved:['சேமிக்கப்பட்டது','Saved'],error:['சேமிக்க முடியவில்லை','Could not save'],page:['புதுப்பித்த index.html பதிவிறக்கு','Download updated index.html'],
 host:['இணையத்தில் பதிவேற்றிய பிறகே QR வேலை செய்யும்.','The QR works only after this file is hosted online.']};
 const get=(s,k)=>{try{return window[s].getItem(k)}catch{return null}},put=(s,k,v)=>{try{window[s].setItem(k,v)}catch{}};
@@ -117,7 +126,10 @@ function render(){
  const sec=(tag,l)=>l.length?`<h2>${t(tag)}</h2>`+l.map(p=>card(p,a.indexOf(p),tag)).join(''):'';
   const done=a.filter(p=>p.st==='completed').length,open=[...document.querySelectorAll('#view details[open]')].map(x=>x.dataset.id);
  const hero=a.length?`<div class="hero"><div class="star"></div><h2>${t('tonight')}</h2><div class="bar"><i style="width:${done/a.length*100}%"></i></div><p>${done} / ${a.length} ${t('completed')}</p></div>`:'';
- $('#view').innerHTML=hero+(sec('live',a.filter(p=>p.st==='live'))+sec('next',next?[next]:[])+sec('upcoming',up.filter(p=>p!==next))+sec('completed',a.filter(p=>p.st==='completed'))||`<p>${t('none')}</p>`);
+ $('#fb').hidden=page;
+ for(const k of ['hosts','pastor']){const el=$('#'+k);if(!el.dataset.dirty)el.value=S[k]||''}
+ const team=(S.pastor?`<div class="show"><div class="no">🙏</div><div class="body"><span class="pill">${t('prayer')}</span><h3>${esc(S.pastor)}</h3></div></div>`:'')+(S.hosts?`<div class="show"><div class="no">🎤</div><div class="body"><span class="pill">${t('hostl')}</span><h3>${esc(S.hosts)}</h3></div></div>`:'');
+ $('#view').innerHTML=hero+team+(sec('live',a.filter(p=>p.st==='live'))+sec('next',next?[next]:[])+sec('upcoming',up.filter(p=>p!==next))+sec('completed',a.filter(p=>p.st==='completed'))||`<p>${t('none')}</p>`);
  open.forEach(id=>{const d=$(`#view details[data-id="${id}"]`);if(d)d.open=true});
  $('#rows').innerHTML=a.map((p,i)=>`<li class="card ${p.st}${p.id===flash?' moved':''}" data-id="${p.id}"><h3><span class="handle">☰</span>${i+1}. ${esc(pick(p,'t'))}</h3><p class="tag">${t(p.st)}</p><div class="acts">${['start','finish','up','down','edit','dup','del'].map(k=>`<button data-a="${k}" data-id="${p.id}">${t(k)}</button>`).join('')}</div><div class="pos"><span>${t('moveto')}</span><input id="pos${p.id}" type="number" inputmode="numeric" min="1" max="${a.length}" placeholder="${i+1}" aria-label="${t('moveto')}"><button data-a="goto" data-id="${p.id}">${t('go')}</button></div></li>`).join('');
 }
@@ -172,6 +184,10 @@ document.addEventListener('click',e=>{
  else if(a==='goto'){const v=parseInt($('#pos'+id).value,10);if(v)moveTo(id,v-1)}
  else if(a==='tstart'){const sec=Math.min(600,Math.max(5,+$('#secs').value||30));change(d=>d.timer=Date.now()+sec*1000)}
  else if(a==='tstop')change(d=>d.timer=0);
+ else if(a==='people')change(d=>{d.hosts=$('#hosts').value.trim();d.pastor=$('#pastor').value.trim()}).then(ok=>{if(ok){delete $('#hosts').dataset.dirty;delete $('#pastor').dataset.dirty}});
+ else if(a==='fbload')loadFeedback();
+ else if(a==='fbcsv')loadFeedback(true);
+ else if(a==='share')navigator.share?navigator.share({title:t('site'),url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>say('saved'));
  else if(a==='cats')change(d=>d.cats=$('#cats').value.split('\n').map(x=>x.trim()).filter(Boolean));
  else if(a==='logout'){auth=null;put('sessionStorage','auth','null');location.hash=''}
  else if(a==='copy')navigator.clipboard.writeText(url).then(()=>say('saved'));
@@ -222,6 +238,25 @@ async function moveTo(id,to){
  setTimeout(()=>{if(flash===id){flash=0;$('#rows .moved')?.classList.remove('moved')}},3000);
 }
 setInterval(()=>{const left=Math.ceil(((S.timer||0)-Date.now())/1000),el=$('#timer');el.hidden=!S.timer||left<-10;if(!el.hidden)el.textContent=left>0?'⏱ '+left:t('timeup')},250);
+async function loadFeedback(csv){
+ try{
+  let all;
+  if(ONLINE){const r=await fetch(DB_URL+'/feedback.json?orderBy=%22%24key%22&endAt='+encodeURIComponent('"'+auth.p+'"'));if(!r.ok)throw 0;all=Object.values(await r.json()||{})}
+  else all=JSON.parse(get('localStorage','feedback')||'[]');
+  if(csv){const c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+   return down(URL.createObjectURL(new Blob(['\ufeffname,rating,comment\r\n'+all.map(f=>[f.n,f.r,f.m].map(c).join(',')).join('\r\n')],{type:'text/csv'})),'feedback.csv')}
+  $('#fblist').innerHTML=all.reverse().map(f=>`<p><b>${esc(f.n)}</b> ${'★'.repeat(f.r)}<br>${esc(f.m)}</p>`).join('')||'<p>0</p>';
+ }catch{say('error')}
+}
+$('#fb').onsubmit=async e=>{e.preventDefault();const f=e.target,btn=f.querySelector('button'),row={n:f.n.value.trim(),r:+f.r.value,m:f.m.value.trim()};btn.disabled=true;
+ try{
+  if(ONLINE){const r=await fetch(DB_URL+'/feedback/-'+Date.now()+Math.random().toString(36).slice(2)+'.json',{method:'PUT',body:JSON.stringify(row)});if(!r.ok)throw 0}
+  else localStorage.setItem('feedback',JSON.stringify([...JSON.parse(get('localStorage','feedback')||'[]'),row]));
+  f.reset();say('thanks');
+ }catch{say('error')}
+ btn.disabled=false;
+};
+for(const k of ['hosts','pastor'])$('#'+k).oninput=e=>e.target.dataset.dirty=1;
 const down=(href,download)=>Object.assign(document.createElement('a'),{href,download}).click();
 const url=location.href.split('#')[0],q=qrcode(0,'M');q.addData(url);q.make();
 const n=q.getModuleCount(),z=n+8;let path='';
