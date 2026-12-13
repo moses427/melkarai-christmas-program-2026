@@ -43,12 +43,21 @@ body{background:radial-gradient(circle at 50% 0,#1c6046,#0b3323 420px) fixed #0b
 .show.live{background:linear-gradient(145deg,#b5223a,#7d1424);color:#fff;padding:22px 16px}.live .pill{display:inline-block;background:#fff;color:#9f1d2f;border-radius:20px;padding:2px 12px}.live h3{font-size:1.6rem}.live .tune{color:#ffe29a}.live .chip{background:#fff3}.live summary{border-color:#fff}
 .show.next{border:3px dashed #c8901c}.show.completed{background:#ffffff1f;color:#fff;box-shadow:none}.completed .pill,.completed .tune{color:#ffd76a}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.names span{border:1px solid currentColor;border-radius:20px;padding:2px 12px}
+#timer{position:fixed;top:auto;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;margin:0;padding:8px;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 30px #000a}
+#tnum{font-size:2.6rem;padding-left:10px;font-variant-numeric:tabular-nums}#timer.over #tnum{font-size:1.4rem}#timer.low{animation:glow .5s infinite alternate}
+#timer.big{inset:0;border-radius:0;flex-direction:column;justify-content:center}#timer.big #tnum{font-size:44vmin;line-height:1.3;padding:0}#timer.big.over #tnum{font-size:11vmin;text-align:center}
+body.timing main{padding-bottom:120px}body.timing #msg{bottom:110px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.tabs button{flex:1;white-space:nowrap;border-radius:24px}
+#panel .card{padding:16px}#fblist p{background:#fffaf0;color:#14251d;border-radius:12px;padding:10px 14px;margin:8px 0}#fbsum{font-size:1.3rem;color:#ffd76a;font-weight:800}
+input:not([type=file]),select,textarea{border-radius:12px}button{border-radius:12px;font-weight:600}
+.show{animation:rise .4s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.hero button{margin-top:6px;border-radius:24px;background:#e8b84a}
 </style></head><body>
 <div class="snow"></div>
 <header><h1 data-i="site"></h1><div><button id="lang"></button> <button id="gear" aria-label="Admin">⚙</button></div></header>
 <main>
 <p id="msg" role="status"></p>
-<div id="timer" role="timer" hidden></div>
+<div id="timer" role="timer" hidden><b id="tnum"></b><div><button data-a="full">⛶ <span data-i="full"></span></button> <button id="tstopbar" data-a="tstop" data-i="tstop"></button></div></div>
 <section id="view"></section>
 <form id="fb" class="show" hidden><div class="body"><h3 data-i="fbt"></h3>
 <label><span data-i="fbn"></span><input name="n" required maxlength="50"></label>
@@ -57,7 +66,8 @@ body{background:radial-gradient(circle at 50% 0,#1c6046,#0b3323 420px) fixed #0b
 <button class="main" data-i="send"></button> <button type="button" data-a="share" data-i="share"></button></div></form>
 <form id="login" hidden><label><span data-i="user"></span><input name="u" required autocapitalize="none"></label><label><span data-i="pass"></span><input name="p" type="password"></label><button class="main" data-i="login"></button></form>
 <section id="panel" hidden>
-<button data-a="add" data-i="add"></button> <button data-a="nextp" data-i="move"></button> <button data-a="reset" data-i="reset"></button> <button data-a="logout" data-i="logout"></button>
+<nav class="tabs"><button data-a="jump" data-id="rows" data-i="events"></button><button data-a="jump" data-id="secs" data-i="timer"></button><button data-a="jump" data-id="hosts" data-i="team"></button><button data-a="jump" data-id="fblist" data-i="fbtitle"></button></nav>
+<button class="main" data-a="add" data-i="add"></button> <button data-a="nextp" data-i="move"></button> <button data-a="reset" data-i="reset"></button> <button data-a="logout" data-i="logout"></button>
 <form id="form" hidden>
 <label><span data-i="tta"></span><input name="tta" required></label><label><span data-i="ten"></span><input name="ten" required></label>
 <label><span data-i="dta"></span><input name="dta"></label><label><span data-i="den"></span><input name="den"></label>
@@ -70,7 +80,7 @@ body{background:radial-gradient(circle at 50% 0,#1c6046,#0b3323 420px) fixed #0b
 <p><button data-a="exp" data-i="exp"></button> <button data-a="imp" data-i="imp"></button><input id="file" type="file" accept=".csv" hidden></p>
 <div class="card"><b data-i="quiz"></b><br><input id="secs" type="number" min="5" max="600" value="30" inputmode="numeric" aria-label="Seconds"> <button class="main" data-a="tstart" data-i="tstart"></button> <button data-a="tstop" data-i="tstop"></button></div>
 <div class="card"><label><span data-i="hosts"></span><input id="hosts"></label><label><span data-i="pastor"></span><input id="pastor"></label><button class="main" data-a="people" data-i="save"></button></div>
-<div class="card"><button data-a="fbload" data-i="fbview"></button> <button data-a="fbcsv" data-i="exp"></button><div id="fblist"></div></div>
+<div class="card"><button data-a="fbload" data-i="fbview"></button> <button data-a="fbcsv" data-i="exp"></button><h3 data-i="fbtitle"></h3><p id="fbsum"></p><div id="fblist"></div></div>
 <ol id="rows"></ol>
 <label><span data-i="cats"></span><textarea id="cats" rows="8"></textarea></label><button data-a="cats" data-i="save"></button>
 <p><button class="main" data-a="page" data-i="page"></button></p>
@@ -100,6 +110,7 @@ quiz:['வினாடி வினா நேரம் (விநாடிகள
 tonight:['இன்றைய நிகழ்ச்சி நிரல்','Tonight’s programme'],
 hosts:['தொகுப்பாளர்கள் (காற்புள்ளியால் பிரிக்கவும்)','Hosts (separate with commas)'],hostl:['தொகுப்பாளர்கள்','Your hosts'],pastor:['போதகர் பெயர்','Pastor’s name'],prayer:['ஜெபம்','Prayer'],
 fbt:['உங்கள் கருத்து','Your feedback'],fbn:['பெயர்','Name'],fbr:['மதிப்பீடு','Rating'],fbm:['நிகழ்ச்சி எப்படி இருந்தது?','How was the programme?'],send:['அனுப்பு','Send'],thanks:['நன்றி! உங்கள் கருத்து பெறப்பட்டது.','Thank you! We received your feedback.'],share:['பகிர்','Share'],fbview:['கருத்துகளைக் காட்டு','Show feedback'],
+full:['முழுத் திரை','Full screen'],events:['நிகழ்ச்சிகள்','Programmes'],timer:['நேரம்','Timer'],team:['குழு','Team'],fbtitle:['கருத்துகள்','Feedback'],ptitle:['போதகர்','Pastor'],nofb:['இன்னும் கருத்துகள் இல்லை.','No feedback yet.'],fbfail:['கருத்துகளைப் பெற முடியவில்லை. Firebase விதிகளைச் சரிபார்க்கவும்.','Could not load feedback. Check the Firebase rules.'],
 qr:['QR குறியீடு','QR code'],copy:['இணைப்பை நகலெடு','Copy link'],print:['அச்சிடு','Print'],sure:['உறுதியாகவா?','Are you sure?'],saved:['சேமிக்கப்பட்டது','Saved'],error:['சேமிக்க முடியவில்லை','Could not save'],page:['புதுப்பித்த index.html பதிவிறக்கு','Download updated index.html'],
 host:['இணையத்தில் பதிவேற்றிய பிறகே QR வேலை செய்யும்.','The QR works only after this file is hosted online.']};
 const get=(s,k)=>{try{return window[s].getItem(k)}catch{return null}},put=(s,k,v)=>{try{window[s].setItem(k,v)}catch{}};
@@ -125,10 +136,10 @@ function render(){
  const a=S.list,live=a.findIndex(p=>p.st==='live'),up=a.filter(p=>p.st==='upcoming'),next=up.find(p=>a.indexOf(p)>live)||up[0];
  const sec=(tag,l)=>l.length?`<h2>${t(tag)}</h2>`+l.map(p=>card(p,a.indexOf(p),tag)).join(''):'';
   const done=a.filter(p=>p.st==='completed').length,open=[...document.querySelectorAll('#view details[open]')].map(x=>x.dataset.id);
- const hero=a.length?`<div class="hero"><div class="star"></div><h2>${t('tonight')}</h2><div class="bar"><i style="width:${done/a.length*100}%"></i></div><p>${done} / ${a.length} ${t('completed')}</p></div>`:'';
+ const hero=a.length?`<div class="hero"><div class="star"></div><h2>${t('tonight')}</h2><div class="bar"><i style="width:${done/a.length*100}%"></i></div><p>${done} / ${a.length} ${t('completed')}</p><button data-a="jump" data-id="fb">✍ ${t('fbt')}</button></div>`:'';
  $('#fb').hidden=page;
  for(const k of ['hosts','pastor']){const el=$('#'+k);if(!el.dataset.dirty)el.value=S[k]||''}
- const team=(S.pastor?`<div class="show"><div class="no">🙏</div><div class="body"><span class="pill">${t('prayer')}</span><h3>${esc(S.pastor)}</h3></div></div>`:'')+(S.hosts?`<div class="show"><div class="no">🎤</div><div class="body"><span class="pill">${t('hostl')}</span><h3>${esc(S.hosts)}</h3></div></div>`:'');
+ const team=(S.pastor?`<div class="show"><div class="no">🙏</div><div class="body"><span class="pill">${t('prayer')} • ${t('ptitle')}</span><h3>${/^(pastor|rev|போதகர்|அருள்)/i.test(S.pastor)?'':t('ptitle')+' '}${esc(S.pastor)}</h3></div></div>`:'')+(S.hosts?`<div class="show"><div class="no">🎤</div><div class="body"><span class="pill">${t('hostl')}</span><h3>${esc(S.hosts)}</h3></div></div>`:'');
  $('#view').innerHTML=hero+team+(sec('live',a.filter(p=>p.st==='live'))+sec('next',next?[next]:[])+sec('upcoming',up.filter(p=>p!==next))+sec('completed',a.filter(p=>p.st==='completed'))||`<p>${t('none')}</p>`);
  open.forEach(id=>{const d=$(`#view details[data-id="${id}"]`);if(d)d.open=true});
  $('#rows').innerHTML=a.map((p,i)=>`<li class="card ${p.st}${p.id===flash?' moved':''}" data-id="${p.id}"><h3><span class="handle">☰</span>${i+1}. ${esc(pick(p,'t'))}</h3><p class="tag">${t(p.st)}</p><div class="acts">${['start','finish','up','down','edit','dup','del'].map(k=>`<button data-a="${k}" data-id="${p.id}">${t(k)}</button>`).join('')}</div><div class="pos"><span>${t('moveto')}</span><input id="pos${p.id}" type="number" inputmode="numeric" min="1" max="${a.length}" placeholder="${i+1}" aria-label="${t('moveto')}"><button data-a="goto" data-id="${p.id}">${t('go')}</button></div></li>`).join('');
@@ -167,8 +178,11 @@ $('#form').cat.onchange=e=>{const on=e.target.value==='custom',f=$('#form');$('#
 $('#login').onsubmit=async e=>{e.preventDefault();const a=Object.fromEntries(new FormData(e.target));let ok;
  {const x=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a.u+':'+a.p));ok=[...new Uint8Array(x)].map(v=>v.toString(16).padStart(2,'0')).join('')==='3c43830d1dd0fde6969f70cd7dfef1711e277a0d3456e8600f843a6a87d5c5b0'}
  if(!ok)return say('bad');auth=a;put('sessionStorage','auth',JSON.stringify(a));e.target.reset();render()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$('#timer').classList.remove('big')});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=+b.dataset.id;
+ if(a==='jump')return $('#'+b.dataset.id).scrollIntoView({behavior:'smooth',block:'center'});
+ if(a==='full'){const el=$('#timer');if(el.classList.toggle('big'))el.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen();return}
  if(['del','reset','nextp','finish'].includes(a)&&!confirm(t('sure')))return;
  const start=(d,x)=>{d.list.forEach(p=>{if(p.st==='live')p.st='completed'});if(x)x.st='live'};
  const at=d=>d.list.findIndex(p=>p.id===id);
@@ -237,7 +251,10 @@ async function moveTo(id,to){
  render();$(`#rows [data-id="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
  setTimeout(()=>{if(flash===id){flash=0;$('#rows .moved')?.classList.remove('moved')}},3000);
 }
-setInterval(()=>{const left=Math.ceil(((S.timer||0)-Date.now())/1000),el=$('#timer');el.hidden=!S.timer||left<-10;if(!el.hidden)el.textContent=left>0?'⏱ '+left:t('timeup')},250);
+setInterval(()=>{const left=Math.ceil(((S.timer||0)-Date.now())/1000),el=$('#timer'),on=!!S.timer&&left>=-10;
+ el.hidden=!on;document.body.classList.toggle('timing',on);$('#tstopbar').hidden=!admin;
+ if(on){$('#tnum').textContent=left>0?left:t('timeup');el.classList.toggle('low',left<=5);el.classList.toggle('over',left<=0)}
+ else if(el.classList.contains('big')){el.classList.remove('big');if(document.fullscreenElement)document.exitFullscreen()}},250);
 async function loadFeedback(csv){
  try{
   let all;
@@ -245,8 +262,9 @@ async function loadFeedback(csv){
   else all=JSON.parse(get('localStorage','feedback')||'[]');
   if(csv){const c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
    return down(URL.createObjectURL(new Blob(['\ufeffname,rating,comment\r\n'+all.map(f=>[f.n,f.r,f.m].map(c).join(',')).join('\r\n')],{type:'text/csv'})),'feedback.csv')}
-  $('#fblist').innerHTML=all.reverse().map(f=>`<p><b>${esc(f.n)}</b> ${'★'.repeat(f.r)}<br>${esc(f.m)}</p>`).join('')||'<p>0</p>';
- }catch{say('error')}
+  $('#fbsum').textContent=all.length?`${all.length} • ★ ${(all.reduce((n,f)=>n+f.r,0)/all.length).toFixed(1)}`:'';
+  $('#fblist').innerHTML=all.reverse().map(f=>`<p><b>${esc(f.n)}</b> ${'★'.repeat(f.r)}<br>${esc(f.m)}</p>`).join('')||`<p>${t('nofb')}</p>`;
+ }catch{$('#fblist').textContent=t('fbfail')}
 }
 $('#fb').onsubmit=async e=>{e.preventDefault();const f=e.target,btn=f.querySelector('button'),row={n:f.n.value.trim(),r:+f.r.value,m:f.m.value.trim()};btn.disabled=true;
  try{
@@ -256,6 +274,9 @@ $('#fb').onsubmit=async e=>{e.preventDefault();const f=e.target,btn=f.querySelec
  }catch{say('error')}
  btn.disabled=false;
 };
+let fbSeen=false;
+function autoFeedback(){if(!admin){fbSeen=false;return}if(!fbSeen){fbSeen=true;loadFeedback()}}
+setInterval(autoFeedback,500);setInterval(()=>{if(admin&&!document.hidden)loadFeedback()},20000);
 for(const k of ['hosts','pastor'])$('#'+k).oninput=e=>e.target.dataset.dirty=1;
 const down=(href,download)=>Object.assign(document.createElement('a'),{href,download}).click();
 const url=location.href.split('#')[0],q=qrcode(0,'M');q.addData(url);q.make();
