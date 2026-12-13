@@ -45,13 +45,14 @@ body{background:radial-gradient(circle at 50% 0,#1c6046,#0b3323 420px) fixed #0b
 .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.names span{border:1px solid currentColor;border-radius:20px;padding:2px 12px}
 #timer{position:fixed;top:auto;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;margin:0;padding:8px;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 30px #000a}
 #tnum{font-size:2.6rem;padding-left:10px;font-variant-numeric:tabular-nums}#timer.over #tnum{font-size:1.4rem}#timer.low{animation:glow .5s infinite alternate}
-#timer.big{inset:0;border-radius:0;flex-direction:column;justify-content:center}#timer.big #tnum{font-size:44vmin;line-height:1.3;padding:0}#timer.big.over #tnum{font-size:11vmin;text-align:center}
+#timer.big{inset:0;border-radius:0;flex-direction:column;justify-content:center}#timer.big #tnum{font-size:32vmin;line-height:1.3;padding:0}#timer.big.over #tnum{font-size:11vmin;text-align:center}
 body.timing main{padding-bottom:120px}body.timing #msg{bottom:110px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.tabs button{flex:1;white-space:nowrap;border-radius:24px}
 #panel .card{padding:16px}#fblist p{background:#fffaf0;color:#14251d;border-radius:12px;padding:10px 14px;margin:8px 0}#fbsum{font-size:1.3rem;color:#ffd76a;font-weight:800}
 input:not([type=file]),select,textarea{border-radius:12px}button{border-radius:12px;font-weight:600}
 .show{animation:rise .4s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .hero button{margin-top:6px;border-radius:24px;background:#e8b84a}
+.show.star-card{background:linear-gradient(145deg,#ffe08a,#e8a920);border:3px solid #fff3c4;padding:22px 16px}.star-card h3{font-size:1.5rem}.star-card .names span{background:#fff;border:0;font-weight:800}
 </style></head><body>
 <div class="snow"></div>
 <header><h1 data-i="site"></h1><div><button id="lang"></button> <button id="gear" aria-label="Admin">⚙</button></div></header>
@@ -66,7 +67,7 @@ input:not([type=file]),select,textarea{border-radius:12px}button{border-radius:1
 <button class="main" data-i="send"></button> <button type="button" data-a="share" data-i="share"></button></div></form>
 <form id="login" hidden><label><span data-i="user"></span><input name="u" required autocapitalize="none"></label><label><span data-i="pass"></span><input name="p" type="password"></label><button class="main" data-i="login"></button></form>
 <section id="panel" hidden>
-<nav class="tabs"><button data-a="jump" data-id="rows" data-i="events"></button><button data-a="jump" data-id="secs" data-i="timer"></button><button data-a="jump" data-id="hosts" data-i="team"></button><button data-a="jump" data-id="fblist" data-i="fbtitle"></button></nav>
+<nav class="tabs"><button data-a="jump" data-id="rows" data-i="events"></button><button data-a="jump" data-id="mins" data-i="timer"></button><button data-a="jump" data-id="hosts" data-i="team"></button><button data-a="jump" data-id="fblist" data-i="fbtitle"></button></nav>
 <button class="main" data-a="add" data-i="add"></button> <button data-a="nextp" data-i="move"></button> <button data-a="reset" data-i="reset"></button> <button data-a="logout" data-i="logout"></button>
 <form id="form" hidden>
 <label><span data-i="tta"></span><input name="tta" required></label><label><span data-i="ten"></span><input name="ten" required></label>
@@ -78,8 +79,9 @@ input:not([type=file]),select,textarea{border-radius:12px}button{border-radius:1
 <label><span data-i="lines"></span><textarea name="who" rows="4"></textarea></label>
 <button class="main" data-i="save"></button> <button type="button" data-a="cancel" data-i="cancel"></button></form>
 <p><button data-a="exp" data-i="exp"></button> <button data-a="imp" data-i="imp"></button><input id="file" type="file" accept=".csv" hidden></p>
-<div class="card"><b data-i="quiz"></b><br><input id="secs" type="number" min="5" max="600" value="30" inputmode="numeric" aria-label="Seconds"> <button class="main" data-a="tstart" data-i="tstart"></button> <button data-a="tstop" data-i="tstop"></button></div>
-<div class="card"><label><span data-i="hosts"></span><input id="hosts"></label><label><span data-i="pastor"></span><input id="pastor"></label><button class="main" data-a="people" data-i="save"></button></div>
+<div class="card"><b data-i="quiz"></b><br><input id="mins" type="number" min="0" max="60" value="1" inputmode="numeric" style="width:80px"> <span data-i="min"></span> <input id="secs" type="number" min="0" max="59" value="0" inputmode="numeric" style="width:80px"> <span data-i="sec"></span><br> <button class="main" data-a="tstart" data-i="tstart"></button> <button data-a="tstop" data-i="tstop"></button></div>
+<div class="card"><label><span data-i="hosts"></span><input id="hosts"></label><label><span data-i="pastor"></span><input id="pastor"></label><h3 data-i="behind"></h3><p data-i="commas"></p><label><span data-i="organizer"></span><input id="organizer"></label><label><span data-i="coordinator"></span><input id="coordinator"></label><label><span data-i="teaching"></span><input id="teaching"></label><label><span data-i="supporters"></span><input id="supporters"></label><label><span data-i="others"></span><textarea id="others" rows="3"></textarea></label>
+<button class="main" data-a="people" data-i="save"></button></div>
 <div class="card"><button data-a="fbload" data-i="fbview"></button> <button data-a="fbcsv" data-i="exp"></button><h3 data-i="fbtitle"></h3><p id="fbsum"></p><div id="fblist"></div></div>
 <ol id="rows"></ol>
 <label><span data-i="cats"></span><textarea id="cats" rows="8"></textarea></label><button data-a="cats" data-i="save"></button>
@@ -106,11 +108,13 @@ tta:['தலைப்பு (தமிழ்)','Title (Tamil)'],ten:['தலை�
 lines:['பெயர்கள் (காற்புள்ளியால் பிரிக்கவும்)','Names (separate with commas)'],cats:['வகைகள், ஒரு வரிக்கு ஒன்று: தமிழ் | English','Categories, one per line: தமிழ் | English'],
 custom:['+ புதிய வகை','+ Custom category'],cta:['புதிய வகை (தமிழ்)','New category (Tamil)'],cen:['புதிய வகை (ஆங்கிலம்)','New category (English)'],
 exp:['CSV ஏற்றுமதி','Export CSV'],imp:['CSV இறக்குமதி','Import CSV'],badcsv:['CSV கோப்பைப் படிக்க முடியவில்லை. CSV UTF-8 ஆகச் சேமிக்கவும்.','Could not read the CSV. Save it as CSV UTF-8.'],
-quiz:['வினாடி வினா நேரம் (விநாடிகள்)','Quiz timer (seconds)'],tstart:['நேரம் தொடங்கு','Start timer'],tstop:['நிறுத்து','Stop'],timeup:['நேரம் முடிந்தது!','Time is up!'],moveto:['இடத்திற்கு நகர்த்து','Move to number'],go:['நகர்த்து','Move'],
+quiz:['வினாடி வினா நேரம்','Quiz timer'],tstart:['நேரம் தொடங்கு','Start timer'],tstop:['நிறுத்து','Stop'],timeup:['நேரம் முடிந்தது!','Time is up!'],moveto:['இடத்திற்கு நகர்த்து','Move to number'],go:['நகர்த்து','Move'],
 tonight:['இன்றைய நிகழ்ச்சி நிரல்','Tonight’s programme'],
 hosts:['தொகுப்பாளர்கள் (காற்புள்ளியால் பிரிக்கவும்)','Hosts (separate with commas)'],hostl:['தொகுப்பாளர்கள்','Your hosts'],pastor:['போதகர் பெயர்','Pastor’s name'],prayer:['ஜெபம்','Prayer'],
 fbt:['உங்கள் கருத்து','Your feedback'],fbn:['பெயர்','Name'],fbr:['மதிப்பீடு','Rating'],fbm:['நிகழ்ச்சி எப்படி இருந்தது?','How was the programme?'],send:['அனுப்பு','Send'],thanks:['நன்றி! உங்கள் கருத்து பெறப்பட்டது.','Thank you! We received your feedback.'],share:['பகிர்','Share'],fbview:['கருத்துகளைக் காட்டு','Show feedback'],
 full:['முழுத் திரை','Full screen'],events:['நிகழ்ச்சிகள்','Programmes'],timer:['நேரம்','Timer'],team:['குழு','Team'],fbtitle:['கருத்துகள்','Feedback'],ptitle:['போதகர்','Pastor'],nofb:['இன்னும் கருத்துகள் இல்லை.','No feedback yet.'],fbfail:['கருத்துகளைப் பெற முடியவில்லை. Firebase விதிகளைச் சரிபார்க்கவும்.','Could not load feedback. Check the Firebase rules.'],
+min:['நிமிடம்','min'],sec:['விநாடி','sec'],behind:['திரைக்குப் பின்னால்','Behind the scenes'],commas:['பெயர்களைக் காற்புள்ளியால் பிரிக்கவும்','Separate names with commas'],
+organizer:['ஏற்பாட்டாளர்கள்','Organizers'],coordinator:['ஒருங்கிணைப்பாளர்கள்','Coordinators'],teaching:['பயிற்சியாளர்கள்','Teachers and trainers'],supporters:['ஆதரவாளர்கள்','Supporters'],others:['மற்ற குழுக்கள் (ஒரு வரிக்கு ஒன்று, பங்கு: பெயர்கள்)','Other teams (one per line, Role: names)'],
 qr:['QR குறியீடு','QR code'],copy:['இணைப்பை நகலெடு','Copy link'],print:['அச்சிடு','Print'],sure:['உறுதியாகவா?','Are you sure?'],saved:['சேமிக்கப்பட்டது','Saved'],error:['சேமிக்க முடியவில்லை','Could not save'],page:['புதுப்பித்த index.html பதிவிறக்கு','Download updated index.html'],
 host:['இணையத்தில் பதிவேற்றிய பிறகே QR வேலை செய்யும்.','The QR works only after this file is hosted online.']};
 const get=(s,k)=>{try{return window[s].getItem(k)}catch{return null}},put=(s,k,v)=>{try{window[s].setItem(k,v)}catch{}};
@@ -121,6 +125,14 @@ const $=s=>document.querySelector(s),t=k=>W[k][L],esc=s=>String(s??'').replace(/
 const say=k=>{$('#msg').textContent=t(k);setTimeout(()=>$('#msg').textContent='',4000)};
 const catName=s=>{const a=(s||'').split('|');return(a[L]||a[0]).trim()};
 const pick=(p,k)=>p[k+(L?'en':'ta')]||'';
+const PEOPLE=['hosts','pastor','organizer','coordinator','teaching','supporters','others'];
+const chips=v=>`<div class="names">${v.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+function crew(){
+ const box=(icon,title,names,cls='')=>names?`<div class="show ${cls}"><div class="no">${icon}</div><div class="body"><h3>${esc(title)}</h3>${chips(names)}</div></div>`:'';
+ const html=box('★',t('organizer'),S.organizer,'star-card')+box('🤝',t('coordinator'),S.coordinator)+box('📖',t('teaching'),S.teaching)+box('💛',t('supporters'),S.supporters)
+  +(S.others||'').split('\n').map(l=>{const n=l.indexOf(':');return n>0?box('✨',l.slice(0,n).trim(),l.slice(n+1).trim()):''}).join('');
+ return html?`<h2>${t('behind')}</h2>`+html:'';
+}
 function card(p,i,tag){
  const who=(p.who||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean),song=pick(p,'s'),desc=pick(p,'d');
  return `<article class="show ${tag}"><div class="no">${tag==='completed'?'✓':i+1}</div><div class="body">
@@ -138,9 +150,10 @@ function render(){
   const done=a.filter(p=>p.st==='completed').length,open=[...document.querySelectorAll('#view details[open]')].map(x=>x.dataset.id);
  const hero=a.length?`<div class="hero"><div class="star"></div><h2>${t('tonight')}</h2><div class="bar"><i style="width:${done/a.length*100}%"></i></div><p>${done} / ${a.length} ${t('completed')}</p><button data-a="jump" data-id="fb">✍ ${t('fbt')}</button></div>`:'';
  $('#fb').hidden=page;
- for(const k of ['hosts','pastor']){const el=$('#'+k);if(!el.dataset.dirty)el.value=S[k]||''}
- const team=(S.pastor?`<div class="show"><div class="no">🙏</div><div class="body"><span class="pill">${t('prayer')} • ${t('ptitle')}</span><h3>${/^(pastor|rev|போதகர்|அருள்)/i.test(S.pastor)?'':t('ptitle')+' '}${esc(S.pastor)}</h3></div></div>`:'')+(S.hosts?`<div class="show"><div class="no">🎤</div><div class="body"><span class="pill">${t('hostl')}</span><h3>${esc(S.hosts)}</h3></div></div>`:'');
+ for(const k of PEOPLE){const el=$('#'+k);if(!el.dataset.dirty)el.value=S[k]||''}
+ const team=(S.pastor?`<div class="show"><div class="no">✝</div><div class="body"><span class="pill">${t('ptitle')}</span><h3>${esc(S.pastor)}</h3></div></div>`:'')+(S.hosts?`<div class="show"><div class="no">🎤</div><div class="body"><span class="pill">${t('hostl')}</span><h3>${esc(S.hosts)}</h3></div></div>`:'');
  $('#view').innerHTML=hero+team+(sec('live',a.filter(p=>p.st==='live'))+sec('next',next?[next]:[])+sec('upcoming',up.filter(p=>p!==next))+sec('completed',a.filter(p=>p.st==='completed'))||`<p>${t('none')}</p>`);
+ $('#view').insertAdjacentHTML('beforeend',crew());
  open.forEach(id=>{const d=$(`#view details[data-id="${id}"]`);if(d)d.open=true});
  $('#rows').innerHTML=a.map((p,i)=>`<li class="card ${p.st}${p.id===flash?' moved':''}" data-id="${p.id}"><h3><span class="handle">☰</span>${i+1}. ${esc(pick(p,'t'))}</h3><p class="tag">${t(p.st)}</p><div class="acts">${['start','finish','up','down','edit','dup','del'].map(k=>`<button data-a="${k}" data-id="${p.id}">${t(k)}</button>`).join('')}</div><div class="pos"><span>${t('moveto')}</span><input id="pos${p.id}" type="number" inputmode="numeric" min="1" max="${a.length}" placeholder="${i+1}" aria-label="${t('moveto')}"><button data-a="goto" data-id="${p.id}">${t('go')}</button></div></li>`).join('');
 }
@@ -196,9 +209,9 @@ document.addEventListener('click',e=>{
  else if(a==='dup')change(d=>d.list.splice(at(d)+1,0,{...d.list[at(d)],id:Date.now(),st:'upcoming'}));
  else if(a==='up'||a==='down')moveTo(id,at(S)+(a==='up'?-1:1));
  else if(a==='goto'){const v=parseInt($('#pos'+id).value,10);if(v)moveTo(id,v-1)}
- else if(a==='tstart'){const sec=Math.min(600,Math.max(5,+$('#secs').value||30));change(d=>d.timer=Date.now()+sec*1000)}
+ else if(a==='tstart'){const sec=Math.min(3600,Math.max(0,(+$('#mins').value||0)*60+(+$('#secs').value||0)));if(sec)change(d=>d.timer=Date.now()+sec*1000)}
  else if(a==='tstop')change(d=>d.timer=0);
- else if(a==='people')change(d=>{d.hosts=$('#hosts').value.trim();d.pastor=$('#pastor').value.trim()}).then(ok=>{if(ok){delete $('#hosts').dataset.dirty;delete $('#pastor').dataset.dirty}});
+ else if(a==='people')change(d=>PEOPLE.forEach(k=>d[k]=$('#'+k).value.trim())).then(ok=>{if(ok)PEOPLE.forEach(k=>delete $('#'+k).dataset.dirty)});
  else if(a==='fbload')loadFeedback();
  else if(a==='fbcsv')loadFeedback(true);
  else if(a==='share')navigator.share?navigator.share({title:t('site'),url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>say('saved'));
@@ -253,7 +266,7 @@ async function moveTo(id,to){
 }
 setInterval(()=>{const left=Math.ceil(((S.timer||0)-Date.now())/1000),el=$('#timer'),on=!!S.timer&&left>=-10;
  el.hidden=!on;document.body.classList.toggle('timing',on);$('#tstopbar').hidden=!admin;
- if(on){$('#tnum').textContent=left>0?left:t('timeup');el.classList.toggle('low',left<=5);el.classList.toggle('over',left<=0)}
+ if(on){$('#tnum').textContent=left>0?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):t('timeup');el.classList.toggle('low',left<=5);el.classList.toggle('over',left<=0)}
  else if(el.classList.contains('big')){el.classList.remove('big');if(document.fullscreenElement)document.exitFullscreen()}},250);
 async function loadFeedback(csv){
  try{
@@ -277,7 +290,7 @@ $('#fb').onsubmit=async e=>{e.preventDefault();const f=e.target,btn=f.querySelec
 let fbSeen=false;
 function autoFeedback(){if(!admin){fbSeen=false;return}if(!fbSeen){fbSeen=true;loadFeedback()}}
 setInterval(autoFeedback,500);setInterval(()=>{if(admin&&!document.hidden)loadFeedback()},20000);
-for(const k of ['hosts','pastor'])$('#'+k).oninput=e=>e.target.dataset.dirty=1;
+for(const k of PEOPLE)$('#'+k).oninput=e=>e.target.dataset.dirty=1;
 const down=(href,download)=>Object.assign(document.createElement('a'),{href,download}).click();
 const url=location.href.split('#')[0],q=qrcode(0,'M');q.addData(url);q.make();
 const n=q.getModuleCount(),z=n+8;let path='';
